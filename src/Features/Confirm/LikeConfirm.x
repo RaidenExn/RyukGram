@@ -50,100 +50,233 @@ __attribute__((constructor)) static void _sciHookReelsLikeHandler(void) {
         MSHookMessageEx(meta, s2, (IMP)new_sciHandleTapComp, (IMP *)&orig_sciHandleTapComp);
 }
 
-#define CONFIRMPOSTLIKE(orig)                          \
-    if ([SCIUtils getBoolPref:@"like_confirm"])        \
-        [SCIUtils showConfirmation:^(void) { orig; }]; \
-    else return orig;
-
-#define CONFIRMREELSLIKE(orig)                         \
-    if ([SCIUtils getBoolPref:@"like_confirm_reels"])  \
-        [SCIUtils showConfirmation:^(void) { orig; }]; \
-    else return orig;
-
 // Liking posts
 %hook IGUFIButtonBarView
 - (void)_onLikeButtonPressed:(id)arg1 {
-    CONFIRMPOSTLIKE(%orig);
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
+    if ([SCIUtils getBoolPref:@"like_confirm"]) {
+        [SCIUtils showConfirmation:runOrig];
+    } else {
+        runOrig();
+    }
 }
 - (void)_onLikeButtonPressed {
-    CONFIRMPOSTLIKE(%orig);
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
+    if ([SCIUtils getBoolPref:@"like_confirm"]) {
+        [SCIUtils showConfirmation:runOrig];
+    } else {
+        runOrig();
+    }
 }
 %end
+
 %hook IGFeedPhotoView
 - (void)_onDoubleTap:(id)arg1 {
-    CONFIRMPOSTLIKE(%orig);
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
+    if ([SCIUtils getBoolPref:@"like_confirm"]) {
+        [SCIUtils showConfirmation:runOrig];
+    } else {
+        runOrig();
+    }
 }
 - (void)_onDoubleTap {
-    CONFIRMPOSTLIKE(%orig);
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
+    if ([SCIUtils getBoolPref:@"like_confirm"]) {
+        [SCIUtils showConfirmation:runOrig];
+    } else {
+        runOrig();
+    }
 }
 %end
+
 %hook IGVideoPlayerOverlayContainerView
 - (void)_handleDoubleTapGesture:(id)arg1 {
-    CONFIRMPOSTLIKE(%orig);
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
+    if ([SCIUtils getBoolPref:@"like_confirm"]) {
+        [SCIUtils showConfirmation:runOrig];
+    } else {
+        runOrig();
+    }
 }
 %end
 
 // Liking reels
 %hook IGSundialViewerVideoCell
 - (void)controlsOverlayControllerDidTapLikeButton:(id)arg1 {
-    CONFIRMREELSLIKE(%orig);
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
+    if ([SCIUtils getBoolPref:@"like_confirm_reels"]) {
+        [SCIUtils showConfirmation:runOrig];
+    } else {
+        runOrig();
+    }
 }
 - (void)gestureController:(id)arg1 didObserveDoubleTap:(id)arg2 {
-    CONFIRMREELSLIKE(%orig);
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
+    if ([SCIUtils getBoolPref:@"like_confirm_reels"]) {
+        [SCIUtils showConfirmation:runOrig];
+    } else {
+        runOrig();
+    }
 }
 %end
+
 %hook IGSundialViewerPhotoCell
 - (void)controlsOverlayControllerDidTapLikeButton:(id)arg1 {
-    CONFIRMREELSLIKE(%orig);
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
+    if ([SCIUtils getBoolPref:@"like_confirm_reels"]) {
+        [SCIUtils showConfirmation:runOrig];
+    } else {
+        runOrig();
+    }
 }
 - (void)gestureController:(id)arg1 didObserveDoubleTap:(id)arg2 {
-    CONFIRMREELSLIKE(%orig);
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
+    if ([SCIUtils getBoolPref:@"like_confirm_reels"]) {
+        [SCIUtils showConfirmation:runOrig];
+    } else {
+        runOrig();
+    }
 }
 - (void)swift_photoCell:(id)arg1 didObserveDoubleTapWithLocationInfo:(id)arg2 gestureRecognizer:(id)arg3 {
-    CONFIRMREELSLIKE(%orig);
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
+    if ([SCIUtils getBoolPref:@"like_confirm_reels"]) {
+        [SCIUtils showConfirmation:runOrig];
+    } else {
+        runOrig();
+    }
 }
 %end
+
 %hook IGSundialViewerCarouselCell
 - (void)controlsOverlayControllerDidTapLikeButton:(id)arg1 {
-    CONFIRMREELSLIKE(%orig);
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
+    if ([SCIUtils getBoolPref:@"like_confirm_reels"]) {
+        [SCIUtils showConfirmation:runOrig];
+    } else {
+        runOrig();
+    }
 }
 - (void)gestureController:(id)arg1 didObserveDoubleTap:(id)arg2 {
-    CONFIRMREELSLIKE(%orig);
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
+    if ([SCIUtils getBoolPref:@"like_confirm_reels"]) {
+        [SCIUtils showConfirmation:runOrig];
+    } else {
+        runOrig();
+    }
 }
 - (void)carouselCell:(id)arg1 didObserveDoubleTapWithLocationInfo:(id)arg2 gestureRecognizer:(id)arg3 {
-    CONFIRMREELSLIKE(%orig);
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
+    if ([SCIUtils getBoolPref:@"like_confirm_reels"]) {
+        [SCIUtils showConfirmation:runOrig];
+    } else {
+        runOrig();
+    }
 }
 %end
 
 // Liking comments
 %hook IGCommentCellController
 - (void)commentCell:(id)arg1 didTapLikeButton:(id)arg2 {
-    CONFIRMPOSTLIKE(%orig);
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
+    if ([SCIUtils getBoolPref:@"like_confirm"]) {
+        [SCIUtils showConfirmation:runOrig];
+    } else {
+        runOrig();
+    }
 }
 - (void)commentCell:(id)arg1 didTapLikedByButtonForUser:(id)arg2 {
-    CONFIRMPOSTLIKE(%orig);
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
+    if ([SCIUtils getBoolPref:@"like_confirm"]) {
+        [SCIUtils showConfirmation:runOrig];
+    } else {
+        runOrig();
+    }
 }
 - (void)commentCellDidLongPressOnLikeButton:(id)arg1 {
-    CONFIRMPOSTLIKE(%orig);
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
+    if ([SCIUtils getBoolPref:@"like_confirm"]) {
+        [SCIUtils showConfirmation:runOrig];
+    } else {
+        runOrig();
+    }
 }
 - (void)commentCellDidEndLongPressOnLikeButton:(id)arg1 {
-    CONFIRMPOSTLIKE(%orig);
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
+    if ([SCIUtils getBoolPref:@"like_confirm"]) {
+        [SCIUtils showConfirmation:runOrig];
+    } else {
+        runOrig();
+    }
 }
 - (void)commentCellDidDoubleTap:(id)arg1 {
-    CONFIRMPOSTLIKE(%orig);
-}
-%end
-%hook IGFeedItemPreviewCommentCell
-- (void)_didTapLikeButton {
-    CONFIRMPOSTLIKE(%orig);
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
+    if ([SCIUtils getBoolPref:@"like_confirm"]) {
+        [SCIUtils showConfirmation:runOrig];
+    } else {
+        runOrig();
+    }
 }
 %end
 
-// Story like/emoji confirm handled by SCIStoryInteractionPipeline.
+%hook IGFeedItemPreviewCommentCell
+- (void)_didTapLikeButton {
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
+    if ([SCIUtils getBoolPref:@"like_confirm"]) {
+        [SCIUtils showConfirmation:runOrig];
+    } else {
+        runOrig();
+    }
+}
+%end
 
 // DM like button
 %hook IGDirectThreadViewController
 - (void)_didTapLikeButton {
-    CONFIRMPOSTLIKE(%orig);
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
+    if ([SCIUtils getBoolPref:@"like_confirm"]) {
+        [SCIUtils showConfirmation:runOrig];
+    } else {
+        runOrig();
+    }
 }
 %end
