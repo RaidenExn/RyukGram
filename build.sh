@@ -316,23 +316,27 @@ then
     rm -f packages/RyukGram-sideloaded.ipa
     cyan -i "packages/${ipaFile}" -o packages/RyukGram-sideloaded.ipa -f $TWEAKPATH $FLEXPATH $BUNDLE_ARG -c $COMPRESSION -m 15.0 -du
 
-    # Inject Safari "Open in Instagram" extension into Payload/*.app/PlugIns/
-    # before ipapatch re-signs, so instagram.com links open the app.
-    APPEX_SRC="extensions/OpenInstagramSafariExtension.appex"
-    if [ -d "$APPEX_SRC" ]; then
-        echo -e '\033[1m\033[32mEmbedding Safari extension\033[0m'
-        INJECT_TMP=$(mktemp -d)
-        unzip -q packages/RyukGram-sideloaded.ipa -d "$INJECT_TMP"
-        APP_DIR="$(find "$INJECT_TMP/Payload" -maxdepth 1 -type d -name '*.app' | head -1)"
-        if [ -n "$APP_DIR" ]; then
-            mkdir -p "$APP_DIR/PlugIns"
-            rm -rf "$APP_DIR/PlugIns/OpenInstagramSafariExtension.appex"
-            cp -R "$APPEX_SRC" "$APP_DIR/PlugIns/"
-            ( cd "$INJECT_TMP" && zip -qr -${COMPRESSION} ../repacked.ipa Payload )
-            mv "$INJECT_TMP/../repacked.ipa" packages/RyukGram-sideloaded.ipa
+    # SideStore Optimization: Remove all app extensions and non-English localizations to reduce size & App IDs
+    echo -e '\033[1m\033[32mOptimizing IPA for SideStore (removing app extensions & non-English localizations)...\033[0m'
+    OPT_TMP=$(mktemp -d)
+    unzip -q packages/RyukGram-sideloaded.ipa -d "$OPT_TMP"
+    APP_DIR="$(find "$OPT_TMP/Payload" -maxdepth 1 -type d -name '*.app' | head -1)"
+    if [ -n "$APP_DIR" ]; then
+        # 1. Remove PlugIns directory entirely to strip all app extensions
+        if [ -d "$APP_DIR/PlugIns" ]; then
+            echo -e '\033[1m\033[32mStripping all app extensions from PlugIns/...\033[0m'
+            rm -rf "$APP_DIR/PlugIns"
         fi
-        rm -rf "$INJECT_TMP"
+        
+        # 2. Remove all non-English language files (.lproj) except en.lproj and Base.lproj
+        echo -e '\033[1m\033[32mRemoving non-English .lproj localization files...\033[0m'
+        find "$APP_DIR" -name "*.lproj" ! -name "en.lproj" ! -name "Base.lproj" -exec rm -rf {} +
+        
+        # Repack the optimized, slimmed-down IPA
+        ( cd "$OPT_TMP" && zip -qr -${COMPRESSION} ../repacked.ipa Payload )
+        mv "$OPT_TMP/../repacked.ipa" packages/RyukGram-sideloaded.ipa
     fi
+    rm -rf "$OPT_TMP"
 
     run_ipapatch packages/RyukGram-sideloaded.ipa
 
@@ -479,22 +483,27 @@ then
     rm -f packages/RyukGram-trollstore.tipa packages/RyukGram-trollstore.ipa
     cyan -i "packages/${ipaFile}" -o packages/RyukGram-trollstore.ipa -f $TWEAKPATH $FLEXPATH $BUNDLE_ARG -c $COMPRESSION -m 15.0 -du
 
-    # Embed Safari extension.
-    APPEX_SRC="extensions/OpenInstagramSafariExtension.appex"
-    if [ -d "$APPEX_SRC" ]; then
-        echo -e '\033[1m\033[32mEmbedding Safari extension\033[0m'
-        INJECT_TMP=$(mktemp -d)
-        unzip -q packages/RyukGram-trollstore.ipa -d "$INJECT_TMP"
-        APP_DIR="$(find "$INJECT_TMP/Payload" -maxdepth 1 -type d -name '*.app' | head -1)"
-        if [ -n "$APP_DIR" ]; then
-            mkdir -p "$APP_DIR/PlugIns"
-            rm -rf "$APP_DIR/PlugIns/OpenInstagramSafariExtension.appex"
-            cp -R "$APPEX_SRC" "$APP_DIR/PlugIns/"
-            ( cd "$INJECT_TMP" && zip -qr -${COMPRESSION} ../repacked.ipa Payload )
-            mv "$INJECT_TMP/../repacked.ipa" packages/RyukGram-trollstore.ipa
+    # SideStore Optimization: Remove all app extensions and non-English localizations to reduce size & App IDs
+    echo -e '\033[1m\033[32mOptimizing TIPA for SideStore (removing app extensions & non-English localizations)...\033[0m'
+    OPT_TMP=$(mktemp -d)
+    unzip -q packages/RyukGram-trollstore.ipa -d "$OPT_TMP"
+    APP_DIR="$(find "$OPT_TMP/Payload" -maxdepth 1 -type d -name '*.app' | head -1)"
+    if [ -n "$APP_DIR" ]; then
+        # 1. Remove PlugIns directory entirely to strip all app extensions
+        if [ -d "$APP_DIR/PlugIns" ]; then
+            echo -e '\033[1m\033[32mStripping all app extensions from PlugIns/...\033[0m'
+            rm -rf "$APP_DIR/PlugIns"
         fi
-        rm -rf "$INJECT_TMP"
+        
+        # 2. Remove all non-English language files (.lproj) except en.lproj and Base.lproj
+        echo -e '\033[1m\033[32mRemoving non-English .lproj localization files...\033[0m'
+        find "$APP_DIR" -name "*.lproj" ! -name "en.lproj" ! -name "Base.lproj" -exec rm -rf {} +
+        
+        # Repack the optimized, slimmed-down TIPA
+        ( cd "$OPT_TMP" && zip -qr -${COMPRESSION} ../repacked.ipa Payload )
+        mv "$OPT_TMP/../repacked.ipa" packages/RyukGram-trollstore.ipa
     fi
+    rm -rf "$OPT_TMP"
 
     run_ipapatch packages/RyukGram-trollstore.ipa
 
