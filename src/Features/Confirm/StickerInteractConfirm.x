@@ -14,11 +14,14 @@ static BOOL sciTapIsHighlight(id target) {
 
 %hook IGStoryViewerTapTarget
 - (void)_didTap:(id)arg1 forEvent:(id)arg2 {
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
     NSString *key = sciTapIsHighlight(self) ? @"sticker_interact_confirm_highlights" : @"sticker_interact_confirm";
     if ([SCIUtils getBoolPref:key]) {
-        [SCIUtils showConfirmation:^(void) { %orig; }];
+        [SCIUtils showConfirmation:runOrig];
     } else {
-        return %orig;
+        runOrig();
     }
 }
 %end
