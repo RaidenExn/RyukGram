@@ -109,6 +109,8 @@ static void sciLoadFFmpegKit(void) {
         NSLog(@"[SCInsta] FFmpegKit not available");
         for (NSString *e in dlErrors) NSLog(@"[SCInsta] dlopen: %@", e);
 
+        // Optional FFmpegKit framework missing — fail gracefully and log to console instead of interrupting user with a debug popup on startup
+        /*
         dispatch_async(dispatch_get_main_queue(), ^{
             NSMutableString *msg = [NSMutableString stringWithString:@"dlopen errors:\n"];
             for (NSString *e in dlErrors) [msg appendFormat:@"%@\n\n", e];
@@ -151,6 +153,7 @@ static void sciLoadFFmpegKit(void) {
                 [root presentViewController:alert animated:YES completion:nil];
             });
         });
+        */
         return;
     }
 
