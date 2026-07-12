@@ -2,21 +2,25 @@
 
 %hook IGPendingRequestView
 - (void)_onApproveButtonTapped {
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
     if ([SCIUtils getBoolPref:@"follow_request_confirm"]) {
         NSLog(@"[SCInsta] Confirm follow request triggered");
-
-        [SCIUtils showConfirmation:^(void) { %orig; }];
+        [SCIUtils showConfirmation:runOrig];
     } else {
-        return %orig;
+        runOrig();
     }
 }
 - (void)_onIgnoreButtonTapped {
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
     if ([SCIUtils getBoolPref:@"follow_request_confirm"]) {
         NSLog(@"[SCInsta] Confirm follow request triggered");
-
-        [SCIUtils showConfirmation:^(void) { %orig; }];
+        [SCIUtils showConfirmation:runOrig];
     } else {
-        return %orig;
+        runOrig();
     }
 }
 %end
