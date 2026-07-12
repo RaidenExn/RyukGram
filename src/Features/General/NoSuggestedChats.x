@@ -4,16 +4,13 @@
 // Channels dms tab (header)
 %hook IGDirectInboxHeaderSectionController
 - (id)viewModel {
-    if ([[%orig title] isEqualToString:@"Suggested"]) {
-
+    id origModel = %orig;
+    if ([[origModel title] isEqualToString:@"Suggested"]) {
         if ([SCIUtils getBoolPref:@"no_suggested_chats"]) {
             NSLog(@"[SCInsta] Hiding suggested chats (header: channels tab)");
-
             return nil;
         }
-
     }
-
-    return %orig;
+    return origModel;
 }
 %end
