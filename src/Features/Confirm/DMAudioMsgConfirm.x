@@ -3,12 +3,14 @@
 // Legacy hook (for non ai voices interface)
 %hook IGDirectThreadViewController
 - (void)voiceRecordViewController:(id)arg1 didRecordAudioClipWithURL:(id)arg2 waveform:(id)arg3 duration:(CGFloat)arg4 entryPoint:(NSInteger)arg5 {
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
     if ([SCIUtils getBoolPref:@"voice_message_confirm"]) {
         NSLog(@"[SCInsta] DM audio message confirm triggered");
-
-        [SCIUtils showConfirmation:^(void) { %orig; }];
+        [SCIUtils showConfirmation:runOrig];
     } else {
-        return %orig;
+        runOrig();
     }
 }
 %end
@@ -19,7 +21,7 @@
     if ([SCIUtils getBoolPref:@"voice_message_confirm"]) {
         return;
     } else {
-        return %orig;
+        %orig;
     }
 }
 %end
@@ -27,12 +29,14 @@
 // Demangled name: IGDirectAIVoiceUIKit.CompactBarContentView
 %hook _TtC20IGDirectAIVoiceUIKitP33_5754F7617E0D924F9A84EFA352BBD29A21CompactBarContentView
 - (void)didTapSend {
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
     if ([SCIUtils getBoolPref:@"voice_message_confirm"]) {
         NSLog(@"[SCInsta] DM audio message confirm triggered");
-
-        [SCIUtils showConfirmation:^(void) { %orig; }];
+        [SCIUtils showConfirmation:runOrig];
     } else {
-        return %orig;
+        runOrig();
     }
 }
 %end
