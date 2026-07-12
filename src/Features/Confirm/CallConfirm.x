@@ -3,35 +3,47 @@
 %hook IGDirectThreadCallButtonsCoordinator
 // 426+ dropped the sender arg
 - (void)_didTapAudioButton {
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
     if ([SCIUtils getBoolPref:@"voice_call_confirm"]) {
-        [SCIUtils showConfirmation:^(void) { %orig; }];
+        [SCIUtils showConfirmation:runOrig];
     } else {
-        return %orig;
+        runOrig();
     }
 }
 
 - (void)_didTapVideoButton {
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
     if ([SCIUtils getBoolPref:@"video_call_confirm"]) {
-        [SCIUtils showConfirmation:^(void) { %orig; }];
+        [SCIUtils showConfirmation:runOrig];
     } else {
-        return %orig;
+        runOrig();
     }
 }
 
 // Pre-426 signatures
 - (void)_didTapAudioButton:(id)arg1 {
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
     if ([SCIUtils getBoolPref:@"voice_call_confirm"]) {
-        [SCIUtils showConfirmation:^(void) { %orig; }];
+        [SCIUtils showConfirmation:runOrig];
     } else {
-        return %orig;
+        runOrig();
     }
 }
 
 - (void)_didTapVideoButton:(id)arg1 {
+    void (^runOrig)(void) = ^{
+        %orig;
+    };
     if ([SCIUtils getBoolPref:@"video_call_confirm"]) {
-        [SCIUtils showConfirmation:^(void) { %orig; }];
+        [SCIUtils showConfirmation:runOrig];
     } else {
-        return %orig;
+        runOrig();
     }
 }
 %end
