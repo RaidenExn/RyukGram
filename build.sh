@@ -309,27 +309,18 @@ then
     rm -f packages/RyukGram-sideloaded.ipa
     cyan -i "packages/${ipaFile}" -o packages/RyukGram-sideloaded.ipa -f $TWEAKPATH $FLEXPATH $BUNDLE_ARG -c $COMPRESSION -m 15.0 -du
 
-    # SideStore Optimization: Remove all app extensions and non-English localizations to reduce size & App IDs
-    echo -e '\033[1m\033[32mOptimizing IPA for SideStore (removing app extensions & non-English localizations)...\033[0m'
+    # SideStore Compatibility: Strip ONLY the 'Extensions' directory to avoid IXErrorDomain installation crash
     OPT_TMP=$(mktemp -d)
     unzip -q packages/RyukGram-sideloaded.ipa -d "$OPT_TMP"
     APP_DIR="$(find "$OPT_TMP/Payload" -maxdepth 1 -type d -name '*.app' | head -1)"
     if [ -n "$APP_DIR" ]; then
-        # 1. Remove PlugIns & Extensions directories entirely to strip all app extensions
-        if [ -d "$APP_DIR/PlugIns" ]; then
-            echo -e '\033[1m\033[32mStripping all app extensions from PlugIns/...\033[0m'
-            rm -rf "$APP_DIR/PlugIns"
-        fi
+        # Strip the Extensions directory because SideStore is unaware of it and fails to resign/rename its bundle ID prefix, causing a mismatched bundle ID error on iOS.
         if [ -d "$APP_DIR/Extensions" ]; then
-            echo -e '\033[1m\033[32mStripping all app extensions from Extensions/...\033[0m'
+            echo -e '\033[1m\033[32mStripping Extensions/ directory for SideStore compatibility...\033[0m'
             rm -rf "$APP_DIR/Extensions"
         fi
         
-        # 2. Remove all non-English language files (.lproj) except en.lproj and Base.lproj
-        echo -e '\033[1m\033[32mRemoving non-English .lproj localization files...\033[0m'
-        find "$APP_DIR" -name "*.lproj" ! -name "en.lproj" ! -name "Base.lproj" -exec rm -rf {} +
-        
-        # Repack the optimized, slimmed-down IPA
+        # Repack the IPA
         ( cd "$OPT_TMP" && zip -qr -${COMPRESSION} ../repacked.ipa Payload )
         mv "$OPT_TMP/../repacked.ipa" packages/RyukGram-sideloaded.ipa
     fi
