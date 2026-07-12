@@ -226,7 +226,10 @@ static BOOL sciIsPhotoMuteEnabled(void) {
 // but only when the visible page is a photo. Video pages keep %orig.
 %hook IGSundialViewerCarouselCell
 - (void)gestureController:(id)gc didObserveSingleTap:(id)tap {
-    if (!sciIsPhotoMuteEnabled()) { %orig; return; }
+    if (!sciIsPhotoMuteEnabled()) {
+        %orig;
+        return;
+    }
     BOOL hasVideo = NO, hasPhoto = NO;
     NSMutableArray<UIView *> *stack = [NSMutableArray arrayWithObject:self];
     for (int d = 0; d < 6 && stack.count && !hasVideo; d++) {
