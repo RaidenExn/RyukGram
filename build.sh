@@ -248,20 +248,13 @@ then
             echo -e '\033[0;33mOr use ./build.sh dylib to build the dylib for Feather injection.\033[0m'
             exit 1
         fi
-        if ! command -v ipapatch &> /dev/null; then
-            echo -e '\033[1m\033[0;31mipapatch not found. Install it from:\033[0m'
-            echo '  https://github.com/asdfzxcvbn/ipapatch/releases/latest'
-            exit 1
-        fi
     fi
 
     echo -e '\033[1m\033[32mBuilding RyukGram tweak for sideloading (as IPA)\033[0m'
 
     make $MAKEARGS
 
-    # Build zxPluginsInject.dylib so ipapatch can inject it after cyan
-    echo -e '\033[1m\033[32mBuilding zxPluginsInject.dylib\033[0m'
-    build_zxpi_dylib
+
 
     # Copy dylib to packages
     mkdir -p packages
@@ -322,10 +315,14 @@ then
     unzip -q packages/RyukGram-sideloaded.ipa -d "$OPT_TMP"
     APP_DIR="$(find "$OPT_TMP/Payload" -maxdepth 1 -type d -name '*.app' | head -1)"
     if [ -n "$APP_DIR" ]; then
-        # 1. Remove PlugIns directory entirely to strip all app extensions
+        # 1. Remove PlugIns & Extensions directories entirely to strip all app extensions
         if [ -d "$APP_DIR/PlugIns" ]; then
             echo -e '\033[1m\033[32mStripping all app extensions from PlugIns/...\033[0m'
             rm -rf "$APP_DIR/PlugIns"
+        fi
+        if [ -d "$APP_DIR/Extensions" ]; then
+            echo -e '\033[1m\033[32mStripping all app extensions from Extensions/...\033[0m'
+            rm -rf "$APP_DIR/Extensions"
         fi
         
         # 2. Remove all non-English language files (.lproj) except en.lproj and Base.lproj
@@ -338,7 +335,7 @@ then
     fi
     rm -rf "$OPT_TMP"
 
-    run_ipapatch packages/RyukGram-sideloaded.ipa
+
 
     echo -e "\033[1m\033[32mDone, enjoy RyukGram!\033[0m\n\nYou can find the ipa file at: $(pwd)/packages"
 
@@ -442,8 +439,7 @@ then
     make $MAKEARGS
     cp .theos/obj/debug/RyukGram.dylib packages/RyukGram.dylib
 
-    echo -e '\033[1m\033[32mBuilding zxPluginsInject.dylib\033[0m'
-    build_zxpi_dylib
+
 
     BUNDLE_PATH="packages/RyukGram.bundle"
     rm -rf "$BUNDLE_PATH"
@@ -489,10 +485,14 @@ then
     unzip -q packages/RyukGram-trollstore.ipa -d "$OPT_TMP"
     APP_DIR="$(find "$OPT_TMP/Payload" -maxdepth 1 -type d -name '*.app' | head -1)"
     if [ -n "$APP_DIR" ]; then
-        # 1. Remove PlugIns directory entirely to strip all app extensions
+        # 1. Remove PlugIns & Extensions directories entirely to strip all app extensions
         if [ -d "$APP_DIR/PlugIns" ]; then
             echo -e '\033[1m\033[32mStripping all app extensions from PlugIns/...\033[0m'
             rm -rf "$APP_DIR/PlugIns"
+        fi
+        if [ -d "$APP_DIR/Extensions" ]; then
+            echo -e '\033[1m\033[32mStripping all app extensions from Extensions/...\033[0m'
+            rm -rf "$APP_DIR/Extensions"
         fi
         
         # 2. Remove all non-English language files (.lproj) except en.lproj and Base.lproj
@@ -505,7 +505,7 @@ then
     fi
     rm -rf "$OPT_TMP"
 
-    run_ipapatch packages/RyukGram-trollstore.ipa
+
 
     mv packages/RyukGram-trollstore.ipa packages/RyukGram-trollstore.tipa
     echo -e "\033[1m\033[32mDone!\033[0m\n\nTIPA at: $(pwd)/packages/RyukGram-trollstore.tipa"
